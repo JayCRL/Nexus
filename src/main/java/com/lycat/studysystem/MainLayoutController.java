@@ -558,37 +558,108 @@ public class MainLayoutController implements Initializable {
         KnowledgeNode node = nodes.get(index);
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("每日回顾 (" + (index + 1) + "/" + nodes.size() + ")");
-        dialog.setHeaderText("正在复习: " + node.getTitle());
-        
+        dialog.setHeaderText(null);
+
         ButtonType remembered = new ButtonType("记得", ButtonBar.ButtonData.OK_DONE);
         ButtonType forgot = new ButtonType("忘记", ButtonBar.ButtonData.CANCEL_CLOSE);
         dialog.getDialogPane().getButtonTypes().addAll(remembered, forgot);
-        
+
+        dialog.getDialogPane().setStyle("-fx-background-color: #1f1f1f;");
+        Button rememberButton = (Button) dialog.getDialogPane().lookupButton(remembered);
+        rememberButton.setStyle("-fx-background-color: #2e7d32; -fx-text-fill: white; -fx-font-weight: bold;");
+        Button forgotButton = (Button) dialog.getDialogPane().lookupButton(forgot);
+        forgotButton.setStyle("-fx-background-color: #8d6e63; -fx-text-fill: white; -fx-font-weight: bold;");
+
         WebView reviewView = new WebView();
-        reviewView.setPrefSize(800, 500);
-        
+        reviewView.setPrefSize(900, 560);
+
         try {
             String markdown = fileManager.readMarkdownFileContent(node);
-            Node document = markdownParser.parse(markdown);
-            String htmlContent = htmlRenderer.render(document);
-            String styledHtml = "<html><head><style>" +
-                    "body { font-family: sans-serif; padding: 20px; line-height: 1.6; color: #333; }" +
-                    "img { max-width: 100%; }" +
-                    "pre { background: #f4f4f4; padding: 10px; border-radius: 5px; }" +
-                    "</style></head><body>" + htmlContent + "</body></html>";
-            reviewView.getEngine().loadContent(styledHtml);
+            reviewView.getEngine().loadContent(buildReviewHtml(node.getTitle(), index + 1, nodes.size(), markdown));
         } catch (IOException e) {
-            reviewView.getEngine().loadContent("加载出错: " + e.getMessage());
+            reviewView.getEngine().loadContent("<html><body style='font-family:sans-serif;color:#ddd;background:#1f1f1f;padding:24px;'>加载出错: " + e.getMessage() + "</body></html>");
         }
 
         dialog.getDialogPane().setContent(reviewView);
-        
+
         dialog.showAndWait().ifPresent(result -> {
             if (result == remembered) reviewService.markAsRemembered(node);
             else reviewService.markAsForgot(node);
             fileManager.saveAllNodes(allKnowledgeNodes);
             startSequentialReview(nodes, index + 1);
         });
+    }
+
+    private String buildReviewHtml(String title, int current, int total, String markdown) {
+        String safeMarkdown = markdown == null ? "" : markdown;
+        String summary = createReviewSummary(safeMarkdown);
+
+        Node document = markdownParser.parse(safeMarkdown);
+        String htmlContent = htmlRenderer.render(document);
+
+        return "<html><head><meta charset='UTF-8'><style>" +
+                "body { margin: 0; font-family: 'Segoe UI', 'PingFang SC', sans-serif; background: #161616; color: #ECECEC; }" +
+                " .wrap { padding: 22px; }" +
+                " .card { background: linear-gradient(160deg, #1f1f1f 0%, #262626 100%); border: 1px solid #333; border-radius: 14px; box-shadow: 0 10px 35px rgba(0,0,0,.35); overflow: hidden; }" +
+                " .head { padding: 16px 20px; border-bottom: 1px solid #333; display:flex; align-items:center; justify-content:space-between; }" +
+                " .title { font-size: 20px; font-weight: 700; color: #FFD180; }" +
+                " .badge { font-size: 12px; color: #BDBDBD; background: #2e2e2e; padding: 4px 10px; border-radius: 999px; }" +
+                " .summary { padding: 18px 20px; line-height: 1.9; color: #E0E0E0; font-size: 15px; max-height: 360px; overflow: auto; }" +
+                " .actions { padding: 0 20px 18px; }" +
+                " .btn { background: #37474F; border: 0; color: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }" +
+                " .btn:hover { background: #455A64; }" +
+                " .full { display: none; margin-top: 12px; padding: 14px; border-radius: 10px; border: 1px solid #3a3a3a; background: #151515; max-height: 360px; overflow: auto; }" +
+                " .full img { max-width: 100%; border-radius: 6px; }" +
+                " .full pre { background: #0f0f0f; padding: 12px; border-radius: 6px; border: 1px solid #2b2b2b; overflow: auto; }" +
+                " .full code { font-family: Consolas, monospace; }" +
+                " .tip { margin-top: 12px; color: #9E9E9E; font-size: 12px; }" +
+                "</style></head><body><div class='wrap'><div class='card'>" +
+                "<div class='head'><div class='title'>" + escapeHtml(title) + "</div><div class='badge'>" + current + " / " + total + "</div></div>" +
+                "<div class='summary'>" + escapeHtml(summary).replace("\n", "<br>") + "</div>" +
+                "<div class='actions'><button class='btn' onclick=\"toggleFull()\" id='toggleBtn'>查看完整内容</button>" +
+                "<div class='full' id='fullContent'>" + htmlContent + "</div>" +
+                "<div class='tip'>建议先回忆要点，再展开完整内容核对。</div></div>" +
+                "</div></div><script>function toggleFull(){var el=document.getElementById('fullContent');var btn=document.getElementById('toggleBtn');if(el.style.display==='block'){el.style.display='none';btn.textContent='查看完整内容';}else{el.style.display='block';btn.textContent='收起完整内容';}}</script></body></html>";
+    }
+
+    private String createReviewSummary(String markdown) {
+        String plain = markdown
+                .replaceAll("```[\\s\\S]*?```", "")
+                .replaceAll("`([^`]+)`", "$1")
+                .replaceAll("!\\[[^\\]]*\\]\\([^)]*\\)", "[图片]")
+                .replaceAll("\\[[^\\]]*\\]\\([^)]*\\)", "$0")
+                .replaceAll("^[#>*-]+\\s*", "")
+                .replaceAll("\\r", "")
+                .trim();
+
+        if (plain.isEmpty()) {
+            return "该节点暂无可复习内容。";
+        }
+
+        String[] lines = plain.split("\\n");
+        StringBuilder sb = new StringBuilder();
+        int count = 0;
+        for (String line : lines) {
+            String l = line.trim();
+            if (l.isEmpty()) continue;
+            sb.append("• ").append(l).append("\n");
+            count++;
+            if (count >= 8) break;
+        }
+        if (count == 0) {
+            return plain.length() > 220 ? plain.substring(0, 220) + "..." : plain;
+        }
+        return sb.toString().trim();
+    }
+
+    private String escapeHtml(String text) {
+        if (text == null) return "";
+        return text
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
     }
 
     private void handleOpenMindMap() {
