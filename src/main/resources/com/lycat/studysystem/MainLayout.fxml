@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import javafx.scene.web.WebView?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.lycat.studysystem.MainLayoutController">
+    <top>
+        <MenuBar>
+            <menus>
+                <Menu text="文件">
+                    <items>
+                        <MenuItem text="退出" onAction="#handleExit"/>
+                    </items>
+                </Menu>
+                <Menu text="编辑">
+                    <items>
+                        <MenuItem text="首选项"/>
+                    </items>
+                </Menu>
+                <Menu text="复习">
+                    <items>
+                        <MenuItem text="开始每日复习" onAction="#handleStartDailyReview"/>
+                    </items>
+                </Menu>
+                <Menu text="帮助">
+                    <items>
+                        <MenuItem text="关于"/>
+                    </items>
+                </Menu>
+            </menus>
+        </MenuBar>
+    </top>
+    <center>
+        <SplitPane dividerPositions="0.25, 0.75" prefHeight="-1.0" prefWidth="-1.0">
+            <!-- Left Pane: Knowledge Tree -->
+            <AnchorPane minWidth="200.0">
+                <children>
+                    <VBox AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                        <HBox alignment="CENTER_LEFT" spacing="5" style="-fx-padding: 5;">
+                            <FontIcon iconLiteral="fas-search" iconSize="14" />
+                            <TextField fx:id="searchField" promptText="搜索节点..." HBox.hgrow="ALWAYS" />
+                        </HBox>
+                        <TreeView fx:id="knowledgeTreeView" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                </children>
+            </AnchorPane>
+            
+            <!-- Center Pane: Markdown Editor & Live Preview -->
+            <AnchorPane minWidth="400.0">
+                <children>
+                    <VBox AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                        <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 8; -fx-background-color: #2b2b2b; -fx-border-color: #3A3A3A; -fx-border-width: 0 0 1 0;">
+                            <Label fx:id="currentNodeTitleLabel" text="未选择节点" style="-fx-font-weight: bold; -fx-text-fill: #E0E0E0;"/>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <ToggleButton fx:id="previewToggle" text="预览模式" selected="true">
+                                <graphic><FontIcon iconLiteral="fas-eye"/></graphic>
+                            </ToggleButton>
+                            <Button text="保存" onAction="#handleSaveContent" styleClass="button">
+                                <graphic><FontIcon iconLiteral="fas-save"/></graphic>
+                            </Button>
+                        </HBox>
+                        <SplitPane fx:id="editorSplitPane" dividerPositions="0.5" VBox.vgrow="ALWAYS">
+                            <items>
+                                <TextArea fx:id="markdownEditor" promptText="在此输入 Markdown 内容..." wrapText="true" styleClass="text-area" style="-fx-font-family: 'Consolas', monospace; -fx-font-size: 14px;"/>
+                                <WebView fx:id="markdownWebView" />
+                            </items>
+                        </SplitPane>
+                    </VBox>
+                </children>
+            </AnchorPane>
+            
+            <!-- Right Pane: Inbox & Input Area -->
+            <AnchorPane minWidth="250.0">
+                <children>
+                    <VBox spacing="5.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" style="-fx-padding: 5;">
+                        <children>
+                            <Label text=" 今日收件箱" style="-fx-font-weight: bold;"/>
+                            <ListView fx:id="inboxListView" VBox.vgrow="ALWAYS"/>
+                            <Separator />
+                            <Label text=" 快速记录 / 图片导入" style="-fx-font-weight: bold;"/>
+                            <TextArea fx:id="inboxInputArea" prefHeight="150.0" promptText="在此输入笔记内容，可拖拽至左侧树节点..." wrapText="true"/>
+                            <HBox alignment="CENTER_RIGHT" spacing="5.0">
+                                <Button text="添加至收件箱" onAction="#handleAddToInbox">
+                                    <graphic><FontIcon iconLiteral="fas-plus"/></graphic>
+                                </Button>
+                                <Button text="上传图片" onAction="#handleUploadImage">
+                                    <graphic>
+                                        <FontIcon iconLiteral="fas-image"/>
+                                    </graphic>
+                                </Button>
+                            </HBox>
+                        </children>
+                    </VBox>
+                </children>
+            </AnchorPane>
+        </SplitPane>
+    </center>
+</BorderPane>

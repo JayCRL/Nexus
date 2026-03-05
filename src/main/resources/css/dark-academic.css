@@ -1,0 +1,173 @@
+.root {
+    -fx-font-family: "Georgia", serif; /* Serif font for academic feel */
+    -fx-background: #212121; /* Dark background */
+    -fx-base: #424242; /* Slightly lighter base for controls */
+    -fx-text-fill: #E0E0E0; /* Light text for contrast */
+}
+
+/* General button styling */
+.button {
+    -fx-background-color: #5D4037; /* Muted brown */
+    -fx-text-fill: #E0E0E0;
+    -fx-font-size: 14px;
+    -fx-padding: 8px 15px;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+}
+
+.button:hover {
+    -fx-background-color: #6D4C41; /* Slightly lighter on hover */
+}
+
+.button:pressed {
+    -fx-background-color: #4E342E; /* Darker when pressed */
+}
+
+/* Text fields and Text Areas */
+.text-field, .text-area {
+    -fx-control-inner-background: #303030; /* Darker background for input */
+    -fx-text-fill: #E0E0E0;
+    -fx-highlight-fill: #795548; /* Highlight color */
+    -fx-highlight-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: #9E9E9E;
+    -fx-background-color: #303030;
+    -fx-border-color: #5D4037;
+    -fx-border-width: 1px;
+    -fx-border-radius: 3px;
+}
+
+.text-area .content {
+    -fx-background-color: #303030;
+}
+
+
+/* TreeView and ListView */
+.tree-view, .list-view {
+    -fx-background-color: #212121;
+    -fx-border-color: #3A3A3A;
+    -fx-border-width: 0 1px 0 0; /* Right border for left pane */
+}
+
+.list-view {
+    -fx-border-width: 0 0 0 1px; /* Left border for right pane */
+}
+
+.tree-cell, .list-cell {
+    -fx-background-color: #212121;
+    -fx-text-fill: #BDBDBD;
+    -fx-padding: 5px 8px;
+}
+
+.tree-cell:selected, .list-cell:selected {
+    -fx-background-color: #5D4037; /* Muted brown for selected items */
+    -fx-text-fill: #FFFFFF;
+}
+
+.tree-cell:hover:!selected, .list-cell:hover:!selected {
+    -fx-background-color: #3A3A3A; /* Slight hover effect */
+}
+
+/* ScrollPane and ScrollBar */
+.scroll-pane {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical .thumb, .scroll-bar:horizontal .thumb {
+    -fx-background-color: #795548; /* Brown scroll bar */
+    -fx-background-insets: 0;
+    -fx-background-radius: 5;
+}
+
+.scroll-bar:vertical .track, .scroll-bar:horizontal .track {
+    -fx-background-color: #303030;
+    -fx-background-insets: 0;
+    -fx-background-radius: 5;
+}
+
+
+/* Labels and Headers */
+.label {
+    -fx-text-fill: #E0E0E0;
+}
+
+/* SplitPane dividers */
+.split-pane-divider {
+    -fx-background-color: #424242;
+    -fx-pref-width: 5px;
+}
+
+/* MenuBar and Menus */
+.menu-bar {
+    -fx-background-color: #1A1A1A;
+    -fx-padding: 0;
+}
+
+.menu-bar .menu .label {
+    -fx-text-fill: #E0E0E0;
+    -fx-padding: 8px 12px;
+}
+
+.menu:hover .label {
+    -fx-background-color: #3A3A3A;
+}
+
+.context-menu {
+    -fx-background-color: #303030;
+    -fx-background-radius: 3px;
+    -fx-padding: 5px 0;
+    -fx-border-color: #5D4037;
+    -fx-border-width: 1px;
+}
+
+.menu-item {
+    -fx-background-color: transparent;
+    -fx-padding: 8px 20px;
+}
+
+.menu-item .label {
+    -fx-text-fill: #E0E0E0;
+}
+
+.menu-item:hover, .menu-item:focused {
+    -fx-background-color: #5D4037;
+}
+
+.menu-item:hover .label, .menu-item:focused .label {
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Dialogs */
+.dialog-pane {
+    -fx-background-color: #212121;
+    -fx-border-color: #5D4037;
+    -fx-border-width: 1px;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: #3A3A3A;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-font-size: 1.2em;
+    -fx-font-weight: bold;
+    -fx-text-fill: #E0E0E0;
+}
+
+.dialog-pane .content {
+    -fx-background-color: #212121;
+    -fx-text-fill: #E0E0E0;
+}
+
+.dialog-pane .button {
+    -fx-background-color: #5D4037;
+    -fx-text-fill: #E0E0E0;
+}
+
+.dialog-pane .button:hover {
+    -fx-background-color: #6D4C41;
+}
+
+/* FontIcon styling */
+.ikonli-font-icon {
+    -fx-fill: #BDBDBD; /* Icon color */
+}
